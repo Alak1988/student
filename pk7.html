@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐼 熊猫词语赛 - เกมคำศัพท์จีน-ไทย</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #d4f3e3 0%, #f0fff5 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="%23bdf5d844" d="M20,20 Q40,5 50,30 T80,20 Q95,40 70,50 T80,80 Q60,95 50,70 T20,80 Q5,60 30,50 T20,20"></path></svg>');
+      background-size: 200px;
+      opacity: 0.3;
+      z-index: -1;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    
+    h1 {
+      color: #2e8b57;
+      font-size: 2.8rem;
+      text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+      margin-top: 10px;
+    }
+    
+    .panda-icon {
+      width: 100px;
+      height: 100px;
+      background-color: #2e8b57;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+      border: 5px solid white;
+    }
+    
+    .panda-icon::before {
+      content: "🐼";
+      font-size: 50px;
+    }
+    
+    .game-container {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 1100px;
+      margin: 20px 0;
+      gap: 20px;
+    }
+    
+    .player {
+      width: 45%;
+      background: linear-gradient(to bottom, #ffffff, #f8fff9);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #bdf5d8;
+    }
+    
+    .player.active {
+      transform: scale(1.02);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+      border-color: #4caf50;
+    }
+    
+    .player h2 {
+      color: #2e8b57;
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    /* ปรับขนาดช่องตั้งชื่อผู้เล่นให้ใหญ่ขึ้น */
+    .player-name {
+      background: none;
+      border: 2px solid #4caf50;
+      border-radius: 8px;
+      padding: 8px 12px; /* เพิ่ม padding ให้มากขึ้น */
+      font-size: 1.5rem; /* ปรับขนาดฟอนต์ให้เหมาะสม */
+      text-align: center;
+      max-width: 250px; /* เพิ่มความกว้างสูงสุดจาก 150px เป็น 250px */
+      color: #2e8b57;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    
+    .player-name:focus {
+      outline: none;
+      border-color: #2e8b57;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+      background-color: #f8fff9;
+    }
+    
+    .center-panel {
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 0 10px;
+    }
+    
+    .pk-text {
+      font-size: 4rem;
+      color: #e74c3c;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .question-box {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      border: 3px solid #2e8b57;
+      text-align: center;
+      min-width: 250px;
+    }
+    
+    .question-box h3 {
+      color: #2e8b57;
+      margin-bottom: 15px;
+      font-size: 1.4rem;
+    }
+    
+    .question-display {
+      font-size: 2.2rem;
+      font-weight: bold;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2c3e50;
+      padding: 10px;
+      background-color: #f8fff9;
+      border-radius: 10px;
+      border: 2px solid #bdf5d8;
+    }
+    
+    .options-container {
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .vocab-button {
+      display: block;
+      width: 90%;
+      margin: 12px auto;
+      padding: 14px;
+      background: linear-gradient(to bottom, #bdf5d8, #a4ebc3);
+      border: none;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+      color: #2c3e50;
+      font-weight: 500;
+    }
+    
+    .vocab-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    
+    .vocab-button.correct {
+      background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+      color: white;
+      animation: pulse 0.5s;
+    }
+    
+    .vocab-button.wrong {
+      background: linear-gradient(to bottom, #e74c3c, #c0392b);
+      color: white;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .score {
+      margin-top: 20px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #2e8b57;
+    }
+    
+    .player-progress {
+      width: 90%;
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 12px;
+      margin: 15px auto 0;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(to right, #4CAF50, #2E7D32);
+      border-radius: 12px;
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      font-size: 0.9rem;
+      color: white;
+      font-weight: bold;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+    
+    .controls {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      max-width: 800px;
+      width: 100%;
+    }
+    
+    .game-btn {
+      padding: 14px 30px;
+      font-size: 1.2rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .start-btn {
+      background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+      color: white;
+      flex: 1;
+      max-width: 250px;
+    }
+    
+    .toggle-btn {
+      background: linear-gradient(to bottom, #3498db, #2980b9);
+      color: white;
+      flex: 1;
+      max-width: 250px;
+    }
+    
+    .upload-btn {
+      background: linear-gradient(to bottom, #9b59b6, #8e44ad);
+      color: white;
+      flex: 1;
+      max-width: 250px;
+    }
+    
+    .reset-btn {
+      background: linear-gradient(to bottom, #e74c3c, #c0392b);
+      color: white;
+      flex: 1;
+      max-width: 250px;
+    }
+    
+    .game-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+    }
+    
+    .game-btn:active {
+      transform: translateY(1px);
+    }
+    
+    #file-input {
+      display: none;
+    }
+    
+    .timer-container {
+      width: 90%;
+      max-width: 600px;
+      height: 35px;
+      background-color: #e0e0e0;
+      border-radius: 17px;
+      margin: 15px 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      border-radius: 17px;
+      transition: width 1s linear;
+    }
+    
+    .timer-text {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.3rem;
+      color: black;
+      font-weight: bold;
+    }
+    
+    .round-info {
+      font-size: 1.4rem;
+      margin: 10px 0;
+      color: #2e8b57;
+      font-weight: bold;
+      text-align: center;
+      background-color: white;
+      padding: 10px 25px;
+      border-radius: 30px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    
+    .creator {
+      margin-top: 30px;
+      font-size: 1.2rem;
+      color: #7f8c8d;
+      text-align: center;
+      padding: 15px;
+      background-color: rgba(255,255,255,0.8);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 500px;
+    }
+    
+    .vocab-list {
+      background-color: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      display: none;
+    }
+    
+    .vocab-list h3 {
+      color: #2e8b57;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    
+    .vocab-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    
+    .vocab-item {
+      background-color: #f8fff9;
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #bdf5d8;
+      font-size: 1.1rem;
+    }
+    
+    @media (max-width: 900px) {
+      .game-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .player {
+        width: 90%;
+        max-width: 500px;
+      }
+      
+      .center-panel {
+        order: -1;
+        margin-bottom: 20px;
+      }
+      
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .game-btn {
+        width: 90%;
+        max-width: 350px;
+      }
+      
+      /* ปรับช่องชื่อผู้เล่นสำหรับหน้าจอขนาดเล็ก */
+      .player-name {
+        max-width: 200px; /* หน้าจอเล็กใช้ขนาด 200px */
+        font-size: 1.4rem; /* ปรับขนาดฟอนต์ให้เล็กลงเล็กน้อย */
+      }
+    }
+
+    /* สำหรับหน้าจอขนาดเล็กมาก (โทรศัพท์) */
+    @media (max-width: 480px) {
+      .player-name {
+        max-width: 180px;
+        font-size: 1.3rem;
+      }
+      
+      .player h2 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="panda-icon"></div>
+    <h1>🐼 熊猫词语赛</h1>
+  </div>
+  
+  <div class="round-info">第 <span id="round-number">1</span> 题</div>
+  
+  <div class="timer-container">
+    <div class="timer-bar" id="progress-bar"></div>
+    <div class="timer-text">剩余时间: <span id="time-left">10</span> 秒</div>
+  </div>
+  
+  <div class="game-container">
+    <div class="player" id="player1">
+      <h2>
+        <!-- เพิ่ม maxlength เป็น 25 -->
+        <input type="text" class="player-name" id="player1-name" value="ผู้เล่นหนึ่ง" maxlength="25">
+      </h2>
+      <div class="options-container" id="options1"></div>
+      <div class="score" id="score1">得分: 0</div>
+      <div class="player-progress">
+        <div class="progress-bar" id="progress1" style="width: 0%">0/10</div>
+      </div>
+    </div>
+    
+    <div class="center-panel">
+      <div class="pk-text">PK</div>
+      <div class="question-box">
+        <h3>คำถาม:</h3>
+        <div class="question-display" id="question-display"></div>
+      </div>
+    </div>
+    
+    <div class="player" id="player2">
+      <h2>
+        <!-- เพิ่ม maxlength เป็น 25 -->
+        <input type="text" class="player-name" id="player2-name" value="ผู้เล่นสอง" maxlength="25">
+      </h2>
+      <div class="options-container" id="options2"></div>
+      <div class="score" id="score2">得分: 0</div>
+      <div class="player-progress">
+        <div class="progress-bar" id="progress2" style="width: 0%">0/10</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="controls">
+    <button class="game-btn start-btn" onclick="startGame()">
+      <span>🎮</span> เริ่มเกม
+    </button>
+    <button class="game-btn toggle-btn" onclick="toggleQuestionAnswer()">
+      <span>🔄</span> สลับคำถาม/คำตอบ
+    </button>
+    <button class="game-btn upload-btn" onclick="document.getElementById('file-input').click()">
+      <span>📤</span> อัปโหลดคำศัพท์
+    </button>
+    <button class="game-btn reset-btn" onclick="resetGame()">
+      <span>🔄</span> รีเซ็ตเกม
+    </button>
+    <input type="file" id="file-input" accept=".txt" onchange="handleFileUpload(this.files)">
+  </div>
+  
+  <div class="vocab-list" id="vocab-list">
+    <h3>รายการคำศัพท์ปัจจุบัน</h3>
+    <div class="vocab-items" id="vocab-items"></div>
+  </div>
+  
+  <div class="creator">
+    พัฒนาโดย: Alak | 熊猫词语赛
+  </div>
+  
+  <canvas id="confetti"></canvas>
+  
+  <audio id="winSound" src="https://www.soundjay.com/human/sounds/applause-8.mp3" preload="auto"></audio>
+  <audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-09.mp3" preload="auto"></audio>
+  <audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3" preload="auto"></audio>
+  
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+  <script>
+    // ข้อมูลคำศัพท์เริ่มต้น
+    let vocab = [
+      "眼睛 | yǎnjing | ดวงตา",
+      "跑步 | pǎobù | วิ่ง",
+      "下雨 | xiàyǔ | ฝนตก",
+      "手表 | shǒubiǎo | นาฬิกาข้อมือ",
+      "快乐 | kuàilè | มีความสุข",
+      "学校 | xuéxiào | โรงเรียน",
+      "朋友 | péngyǒu | เพื่อน",
+      "家庭 | jiātíng | ครอบครัว",
+      "吃饭 | chīfàn | ทานข้าว",
+      "学习 | xuéxí | เรียน",
+      "音乐 | yīnyuè | ดนตรี",
+      "电影 | diànyǐng | หนัง",
+      "旅行 | lǚxíng | ท่องเที่ยว",
+      "工作 | gōngzuò | ทำงาน",
+      "睡觉 | shuìjiào | นอน",
+      "电脑 | diànnǎo | คอมพิวเตอร์",
+      "手机 | shǒujī | โทรศัพท์มือถือ",
+      "书籍 | shūjí | หนังสือ",
+      "咖啡 | kāfēi | กาแฟ",
+      "茶 | chá | ชา",
+      "水果 | shuǐguǒ | ผลไม้",
+      "蔬菜 | shūcài | ผัก",
+      "动物 | dòngwù | สัตว์",
+      "城市 | chéngshì | เมือง",
+      "国家 | guójiā | ประเทศ"
+    ];
+    
+    // ตัวแปรเกม
+    let score1 = 0;
+    let score2 = 0;
+    let showQuestionInChinese = true;
+    let timerInterval;
+    let timeLeft = 10;
+    let currentRound = 1;
+    let currentQuestion = "";
+    let currentCorrectAnswer = "";
+    let activePlayer = 1;
+    let gameStarted = false;
+
+    // เริ่มเกม (เวอร์ชันแก้ไขให้แสดงพินอินพร้อมตัวจีน)
+    function startGame() {
+      if (vocab.length < 4) {
+        alert("กรุณาอัปโหลดคำศัพท์อย่างน้อย 4 คำ!");
+        return;
+      }
+      
+      gameStarted = true;
+      document.getElementById('vocab-list').style.display = 'block';
+      updateVocabList();
+      
+      clearInterval(timerInterval);
+      timeLeft = 10;
+      document.getElementById('round-number').innerText = currentRound;
+      document.getElementById('time-left').innerText = timeLeft;
+      updateProgressBar();
+      
+      // สุ่มคำถาม
+      const randomIndex = Math.floor(Math.random() * vocab.length);
+      const parts = vocab[randomIndex].split(" | ");
+      const word = parts[0].trim();
+      const pinyin = parts[1].trim();
+      const thai = parts[2].trim();
+
+      // แก้ไขการแสดงผลคำถาม: ถ้าเป็นโหมดจีน ให้แสดง "ตัวจีน <br> (พินอิน)"
+      if (showQuestionInChinese) {
+          currentQuestion = `${word}<br><span style="font-size: 1.2rem; color: #666; font-weight: normal;">(${pinyin})</span>`;
+          currentCorrectAnswer = thai;
+      } else {
+          currentQuestion = thai;
+          currentCorrectAnswer = word;
+      }
+      
+      // แสดงคำถาม (ใช้ innerHTML เพราะมีแท็ก <br> และ <span>)
+      document.getElementById('question-display').innerHTML = currentQuestion;
+      
+      // สร้างตัวเลือก
+      const container1 = document.getElementById('options1');
+      const container2 = document.getElementById('options2');
+      container1.innerHTML = '';
+      container2.innerHTML = '';
+      
+      // สุ่มคำตอบที่ผิด
+      let wrongAnswers = vocab
+        .filter(v => v !== vocab[randomIndex])
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3)
+        .map(v => {
+          const p = v.split(" | ");
+          return showQuestionInChinese ? p[2].trim() : p[0].trim();
+        });
+      
+      // รวมคำตอบทั้งหมดและสุ่มลำดับ
+      const allAnswers = [currentCorrectAnswer, ...wrongAnswers];
+      const shuffledAnswers = [...allAnswers].sort(() => 0.5 - Math.random());
+      
+      // สร้างปุ่มตัวเลือก
+      shuffledAnswers.forEach(answer => {
+        const btn1 = document.createElement('button');
+        const btn2 = document.createElement('button');
+        btn1.className = btn2.className = 'vocab-button';
+        btn1.innerText = btn2.innerText = answer;
+        btn1.onclick = () => checkAnswer(1, answer);
+        btn2.onclick = () => checkAnswer(2, answer);
+        container1.appendChild(btn1);
+        container2.appendChild(btn2);
+      });
+      
+      // เริ่มจับเวลา
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('time-left').innerText = timeLeft;
+        updateProgressBar();
+        
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById('wrongSound').play();
+          setTimeout(() => {
+            currentRound++;
+            startGame();
+          }, 1000);
+        }
+      }, 1000);
+      
+      activePlayer = Math.random() > 0.5 ? 1 : 2;
+      highlightActivePlayer();
+    }
+
+    // อัพเดต progress bar
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progress-bar');
+      
+      // คำนวณความกว้าง
+      const widthPercentage = (timeLeft / 10) * 100;
+      progressBar.style.width = `${widthPercentage}%`;
+      
+      // เปลี่ยนสีตามเวลาที่เหลือ
+      if (timeLeft > 6) {
+        progressBar.style.backgroundColor = '#4CAF50'; // สีเขียว
+      } else if (timeLeft > 3) {
+        progressBar.style.backgroundColor = '#FF9800'; // สีส้ม
+      } else {
+        progressBar.style.backgroundColor = '#F44336'; // สีแดง
+      }
+      
+      // อัพเดต progress ของผู้เล่น
+      document.getElementById('progress1').style.width = `${(score1 / 10) * 100}%`;
+      document.getElementById('progress1').innerText = `${score1}/10`;
+      document.getElementById('progress2').style.width = `${(score2 / 10) * 100}%`;
+      document.getElementById('progress2').innerText = `${score2}/10`;
+    }
+
+    // ไฮไลต์ผู้เล่นที่กำลังเล่น
+    function highlightActivePlayer() {
+      document.getElementById('player1').classList.remove('active');
+      document.getElementById('player2').classList.remove('active');
+      
+      if (activePlayer === 1) {
+        document.getElementById('player1').classList.add('active');
+      } else {
+        document.getElementById('player2').classList.add('active');
+      }
+    }
+
+    // ตรวจสอบคำตอบ
+    function checkAnswer(player, selectedAnswer) {
+      if (!gameStarted) return;
+      
+      clearInterval(timerInterval);
+      
+      const isCorrect = selectedAnswer === currentCorrectAnswer;
+      const playerName = document.getElementById(`player${player}-name`).value || `ผู้เล่น ${player}`;
+      
+      if (isCorrect) {
+        document.getElementById('correctSound').play();
+        
+        // เน้นปุ่มที่ถูก
+        const playerContainer = player === 1 ? 'options1' : 'options2';
+        const buttons = document.getElementById(playerContainer).getElementsByClassName('vocab-button');
+        
+        for (let btn of buttons) {
+          if (btn.innerText === selectedAnswer) {
+            btn.classList.add('correct');
+          }
+        }
+        
+        // อัพเดตคะแนน
+        if (player === 1) {
+          score1++;
+          document.getElementById('score1').innerText = '得分: ' + score1;
+          if (score1 >= 10) {
+            setTimeout(() => triggerWin(playerName), 1000);
+            return;
+          }
+        } else {
+          score2++;
+          document.getElementById('score2').innerText = '得分: ' + score2;
+          if (score2 >= 10) {
+            setTimeout(() => triggerWin(playerName), 1000);
+            return;
+          }
+        }
+        
+        setTimeout(() => {
+          currentRound++;
+          startGame();
+        }, 1000);
+      } else {
+        document.getElementById('wrongSound').play();
+        
+        // เน้นปุ่มที่เลือกผิดและคำตอบที่ถูก
+        const playerContainer = player === 1 ? 'options1' : 'options2';
+        const buttons = document.getElementById(playerContainer).getElementsByClassName('vocab-button');
+        
+        for (let btn of buttons) {
+          if (btn.innerText === selectedAnswer) {
+            btn.classList.add('wrong');
+          }
+          if (btn.innerText === currentCorrectAnswer) {
+            btn.classList.add('correct');
+          }
+        }
+        
+        setTimeout(() => {
+          currentRound++;
+          startGame();
+        }, 2000);
+      }
+      
+      // สลับผู้เล่น
+      activePlayer = player === 1 ? 2 : 1;
+      highlightActivePlayer();
+    }
+
+    // สลับโหมดคำถาม/คำตอบ
+    function toggleQuestionAnswer() {
+      showQuestionInChinese = !showQuestionInChinese;
+      if (gameStarted) startGame();
+    }
+
+    // รีเซ็ตเกม
+    function resetGame() {
+      gameStarted = false;
+      clearInterval(timerInterval);
+      score1 = 0;
+      score2 = 0;
+      currentRound = 1;
+      document.getElementById('score1').innerText = '得分: 0';
+      document.getElementById('score2').innerText = '得分: 0';
+      document.getElementById('progress-bar').style.width = '100%';
+      document.getElementById('progress-bar').style.backgroundColor = '#4CAF50';
+      document.getElementById('time-left').innerText = '10';
+      document.getElementById('options1').innerHTML = '';
+      document.getElementById('options2').innerHTML = '';
+      document.getElementById('question-display').innerText = '';
+      document.getElementById('round-number').innerText = '1';
+      document.getElementById('progress1').style.width = '0%';
+      document.getElementById('progress1').innerText = '0/10';
+      document.getElementById('progress2').style.width = '0%';
+      document.getElementById('progress2').innerText = '0/10';
+      document.getElementById('player1').classList.remove('active');
+      document.getElementById('player2').classList.remove('active');
+      document.getElementById('vocab-list').style.display = 'none';
+    }
+
+    // แสดงผลเมื่อชนะ
+    function triggerWin(winner) {
+      confetti({
+        particleCount: 200,
+        spread: 100,
+        origin: { y: 0.6 }
+      });
+      document.getElementById("winSound").play();
+      
+      setTimeout(() => {
+        alert(`${winner} ชนะ! 🎉`);
+        resetGame();
+      }, 500);
+    }
+    
+    // จัดการการอัปโหลดไฟล์
+    function handleFileUpload(files) {
+      if (files.length === 0) return;
+      
+      const file = files[0];
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        const content = e.target.result;
+        const lines = content.split('\n')
+          .map(line => line.trim())
+          .filter(line => line && line.includes('|') && line.split('|').length === 3);
+        
+        if (lines.length > 0) {
+          vocab = lines;
+          alert(`อัปโหลดสำเร็จ! มี ${lines.length} คำศัพท์`);
+          updateVocabList();
+        } else {
+          alert("รูปแบบไฟล์ไม่ถูกต้อง! กรุณาใช้รูปแบบ: 汉字 | pinyin | meaning");
+        }
+      };
+      
+      reader.readAsText(file);
+    }
+    
+    // อัพเดตรายการคำศัพท์
+    function updateVocabList() {
+      const container = document.getElementById('vocab-items');
+      container.innerHTML = '';
+      
+      vocab.forEach(item => {
+        const [chinese, pinyin, thai] = item.split(' | ');
+        const vocabItem = document.createElement('div');
+        vocabItem.className = 'vocab-item';
+        vocabItem.innerHTML = `
+          <strong>${chinese}</strong> (${pinyin})<br>
+          ${thai}
+        `;
+        container.appendChild(vocabItem);
+      });
+    }
+    
+    // เริ่มต้นเมื่อโหลดหน้าเว็บ
+    window.onload = function() {
+      document.getElementById('player1-name').value = localStorage.getItem('player1Name') || '玩家一';
+      document.getElementById('player2-name').value = localStorage.getItem('player2Name') || '玩家二';
+      
+      // บันทึกชื่อเมื่อมีการเปลี่ยนแปลง
+      document.getElementById('player1-name').addEventListener('change', function() {
+        localStorage.setItem('player1Name', this.value);
+      });
+      
+      document.getElementById('player2-name').addEventListener('change', function() {
+        localStorage.setItem('player2Name', this.value);
+      });
+      
+      updateVocabList();
+    };
+  </script>
+</body>
+</html>
